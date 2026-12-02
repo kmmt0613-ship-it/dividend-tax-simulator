@@ -98,4 +98,83 @@ t('網羅走査で NaN/Infinity が出ない', () => {
   }
 });
 
+// ---- 基礎控除の段階変動（令和8年分）を含む評価 ----
+const salaryEval = (salaryMan, divMan, lossMan = 0, kokuho = false) => {
+  const c = T.salaryToTaxableIncome(salaryMan * MAN);
+  return T.evaluate({ I: c.taxable, D: divMan * MAN, L: lossMan * MAN, kokuho,
+    baseTotalIncome: c.totalIncome, baseBasicDeduction: c.basic });
+};
+
+t('回帰：給与年収650万円・配当30万円・社会保険', () => {
+  const r = salaryEval(650, 30);
+  const { none, comprehensive: b, separate: c } = r.methods;
+  // 合計所得 476万 → 506万：基礎控除 104万 → 67万（37万円減少）
+  assert.equal(b.totalIncomeAfter, 5060000);
+  assert.equal(b.basicDeductionAfter, 670000);
+  assert.equal(b.deductionLoss, 370000);
+  assert.equal(c.deductionLoss, 370000);
+  // 申告不要
+  assert.equal(none.tax, 60945);
+  // 総合課税：課税所得 2,745,000 → 3,415,000（＝274.5万＋30万＋37万）
+  assert.equal(b.taxableBefore, 2745000);
+  assert.equal(b.taxableAfter, 3415000);
+  assert.equal(b.diffIncomeTax, 230235 - 180717);      // (255,500−30,000)×1.021 − 177,000×1.021
+  assert.equal(b.diffResidentTax, 21600);              // 30万×10% − 30万×2.8%
+  assert.equal(b.tax, 71118);
+  // 申告分離課税：60,945 ＋ 給与等の所得税増分（課税所得 3,115,000 と 2,745,000 の差）
+  assert.equal(c.dividendTax, 60945);
+  assert.equal(c.incomeTaxIncrease, 218494 - 180717);
+  assert.equal(c.tax, 98722);
+  // 申告不要の税負担が最も少ない
+  assert.equal(r.bestTax.key, 'none');
+  assert.equal(r.recommended.key, 'none');
+  assert.ok(none.tax < b.tax && none.tax < c.tax);
+});
+
+t('直接入力モードでは基礎控除の段階変動を考慮しない', () => {
+  const c = T.salaryToTaxableIncome(650 * MAN);
+  const r = T.evaluate({ I: c.taxable, D: 30 * MAN, L: 0, kokuho: false });
+  assert.equal(r.considersBasicDeduction, false);
+  assert.equal(r.methods.comprehensive.deductionLoss, 0);
+  assert.equal(r.methods.separate.incomeTaxIncrease, 0);
+  assert.equal(r.methods.separate.tax, 60945);
+  assert.equal(r.recommended.key, 'comprehensive');    // 段階変動を考慮しない場合の結果
+});
+
+t('区分を超えない場合は基礎控除が減らない', () => {
+  // 年収500万：控除144万 → 合計所得356万、配当30万でも386万（≤489万）
+  const r = salaryEval(500, 30);
+  assert.equal(r.methods.comprehensive.deductionLoss, 0);
+  assert.equal(r.methods.separate.incomeTaxIncrease, 0);
+  assert.equal(r.methods.separate.tax, r.methods.none.tax);
+});
+
+t('申告分離：譲渡損失で通算後の配当が区分内に収まれば基礎控除は減らない', () => {
+  const r = salaryEval(650, 30, 30);
+  const c = r.methods.separate;
+  assert.equal(c.netDividend, 0);
+  assert.equal(c.deductionLoss, 0);
+  assert.equal(c.tax, 0);
+  assert.equal(r.methods.comprehensive.deductionLoss, 370000);   // 総合課税は損益通算不可
+});
+
+t('2,350万〜2,500万円の段階', () => {
+  // 年収2,500万：合計所得2,305万（62万）、配当100万で2,405万 → 32万（30万円減少）
+  assert.equal(salaryEval(2500, 100).methods.comprehensive.deductionLoss, 300000);
+  // 配当300万で2,605万 → 0円（62万円減少）
+  assert.equal(salaryEval(2500, 300).methods.comprehensive.deductionLoss, 620000);
+});
+
+t('給与換算モードの網羅走査（大口含む）で NaN/Infinity が出ない', () => {
+  for (const s of [0, 100, 136, 500, 650, 800, 1500, 2500, 2600, 5000, 10000])
+    for (const d of [1, 30, 300, 1000, 10000])
+      for (const l of [0, 30, 2000, 10000])
+        for (const k of [true, false]) {
+          const r = salaryEval(s, d, l, k);
+          finiteAll(r.methods);
+          assert.ok(r.methods.comprehensive.deductionLoss >= 0);
+          assert.ok(r.methods.separate.incomeTaxIncrease >= 0);
+        }
+});
+
 console.log(`\n${n} tests passed`);

@@ -1,6 +1,7 @@
 /*!
  * 配当控除（総合課税）vs 申告分離課税・申告不要 自動判定シミュレーター
- * 令和6年（2024年分）以降の「所得税・住民税の課税方式一致」準拠
+ * 令和5年分所得（令和6年度住民税）以降（令和4年度税制改正）の「所得税・住民税の課税方式一致」準拠
+ * 令和8年分の基礎控除の段階制（申告による合計所得金額の増加で基礎控除が減る影響）に対応
  * 給与年収からの簡易換算は令和8年（2026年）分の給与所得控除・基礎控除に対応
  * 金額はすべて円（1円未満切り捨て）
  */
@@ -11,7 +12,6 @@
    * 税制計算ロジック（DOM非依存・Node からもテスト可能）
    * ======================================================= */
 
-  var SEPARATE_RATE = 0.20315;     // 所得税15.315% + 住民税5%
   var CREDIT_BORDER = 10000000;    // 配当控除率が変わる課税総所得金額の境界
   var KOKUHO_RATE = 0.10;          // 国保料増加の簡易目安
   var INPUT_MAX_MAN = 10000;        // 直接入力の上限（万円）＝1億円
@@ -20,13 +20,14 @@
   function calcBaseIncomeTax(taxableIncome) {
     var t = taxableIncome;
     if (!(t > 0)) return 0;
-    if (t <= 1950000) return t * 0.05;
-    if (t <= 3300000) return t * 0.10 - 97500;
-    if (t <= 6950000) return t * 0.20 - 427500;
-    if (t <= 9000000) return t * 0.23 - 636000;
-    if (t <= 18000000) return t * 0.33 - 1536000;
-    if (t <= 40000000) return t * 0.40 - 2796000;
-    return t * 0.45 - 4796000;
+    // 浮動小数の誤差を避けるため整数演算（t×税率%÷100）で計算する
+    if (t <= 1950000) return t * 5 / 100;
+    if (t <= 3300000) return t * 10 / 100 - 97500;
+    if (t <= 6950000) return t * 20 / 100 - 427500;
+    if (t <= 9000000) return t * 23 / 100 - 636000;
+    if (t <= 18000000) return t * 33 / 100 - 1536000;
+    if (t <= 40000000) return t * 40 / 100 - 2796000;
+    return t * 45 / 100 - 4796000;
   }
 
   /** 給与所得控除（令和8年分・簡易式）。220万円以下は最低保障額74万円（収入額が上限）。 */
@@ -62,23 +63,63 @@
     return { salaryDeduction: salaryDeduction, totalIncome: totalIncome, basic: basic, social: social, taxable: taxable };
   }
 
+  /** 20.315%の源泉（分離）税額。誤差対策で整数演算。 */
+  function separateTax(amount) { return Math.floor(amount * 20315 / 100000 + 1e-6); }
+
   /** パターンA：申告不要 */
   function calcNoFiling(D) {
-    var tax = Math.floor(D * SEPARATE_RATE);
+    var tax = separateTax(D);
     return { key: 'none', name: '申告不要', tax: tax, net: D - tax, rate: D > 0 ? tax / D * 100 : 0 };
   }
 
-  /** パターンB：総合課税（配当控除あり・所得税／住民税とも総合課税） */
-  function calcComprehensive(I, D) {
-    var dLow = Math.max(0, Math.min(D, CREDIT_BORDER - I));
-    var dHigh = D - dLow;
-    var creditIncome = dLow * 0.10 + dHigh * 0.05;
-    var creditResident = dLow * 0.028 + dHigh * 0.014;
+  /** 復興特別所得税（2.1%）を加算して1円未満切り捨て（誤差対策で整数演算） */
+  function withReconstruction(baseTax) {
+    return Math.floor(Math.max(0, baseTax) * 1021 / 1000 + 1e-6);
+  }
 
-    var taxBefore = Math.floor(calcBaseIncomeTax(I) * 1.021);
-    var taxAfter = Math.floor(Math.max(0, calcBaseIncomeTax(I + D) - creditIncome) * 1.021);
+  /** 1,000円未満切り捨て（課税総所得金額） */
+  function floor1000(n) { return Math.floor(Math.max(0, n) / 1000) * 1000; }
+
+  /** 所得税額（復興特別所得税2.1%込み・1円未満切り捨て） */
+  function incomeTaxWithReconstruction(taxable) {
+    return withReconstruction(calcBaseIncomeTax(taxable));
+  }
+
+  /**
+   * 申告により合計所得金額が増えたときの所得税の基礎控除の減少額（令和8年分の段階制）。
+   * ctx が null（課税所得の直接入力モード）の場合は合計所得金額が不明なため 0 とする。
+   */
+  function calcDeductionLoss(ctx, addedIncome) {
+    if (!ctx) return { totalIncomeAfter: null, basicDeductionAfter: null, deductionLoss: 0 };
+    var totalIncomeAfter = ctx.baseTotalIncome + Math.max(0, addedIncome);
+    var basicDeductionAfter = calcBasicDeduction(totalIncomeAfter);
+    return {
+      totalIncomeAfter: totalIncomeAfter,
+      basicDeductionAfter: basicDeductionAfter,
+      deductionLoss: Math.max(0, ctx.baseBasicDeduction - basicDeductionAfter)
+    };
+  }
+
+  /**
+   * パターンB：総合課税（配当控除あり・所得税／住民税とも総合課税）
+   * 住民税の基礎控除（43万円）は段階制改正の対象外のため、住民税は配当×10%−配当控除で計算する。
+   */
+  function calcComprehensive(I, D, ctx) {
+    var dc = calcDeductionLoss(ctx, D);
+    var deductionLoss = dc.deductionLoss;
+    var taxableBefore = floor1000(I);
+    var taxableAfter = floor1000(I + D + deductionLoss);
+
+    // 課税総所得金額のうち配当以外の部分（基礎控除の減少分を含む）を除いた残りで配当控除率を判定
+    var dLow = Math.max(0, Math.min(D, CREDIT_BORDER - (I + deductionLoss)));
+    var dHigh = D - dLow;
+    var creditIncome = (dLow * 100 + dHigh * 50) / 1000;       // 所得税10%・5%
+    var creditResident = (dLow * 28 + dHigh * 14) / 1000;      // 住民税2.8%・1.4%
+
+    var taxBefore = incomeTaxWithReconstruction(taxableBefore);
+    var taxAfter = withReconstruction(calcBaseIncomeTax(taxableAfter) - creditIncome);
     var diffIncomeTax = taxAfter - taxBefore;
-    var diffResidentTax = Math.floor(D * 0.10 - creditResident);
+    var diffResidentTax = Math.floor((D * 100 - (dLow * 28 + dHigh * 14)) / 1000 + 1e-6);
 
     var tax = diffIncomeTax + diffResidentTax;
     return {
@@ -86,40 +127,68 @@
       tax: tax, net: D - tax, rate: D > 0 ? tax / D * 100 : 0,
       dLow: dLow, dHigh: dHigh,
       creditIncome: Math.floor(creditIncome), creditResident: Math.floor(creditResident),
-      diffIncomeTax: diffIncomeTax, diffResidentTax: diffResidentTax
+      diffIncomeTax: diffIncomeTax, diffResidentTax: diffResidentTax,
+      taxableBefore: taxableBefore, taxableAfter: taxableAfter,
+      totalIncomeAfter: dc.totalIncomeAfter, basicDeductionAfter: dc.basicDeductionAfter,
+      deductionLoss: deductionLoss
     };
   }
 
-  /** パターンC：申告分離課税（譲渡損失と損益通算） */
-  function calcSeparate(D, L) {
-    var taxableDividend = Math.max(0, D - L);
-    var tax = Math.floor(taxableDividend * SEPARATE_RATE);
+  /**
+   * パターンC：申告分離課税（当年の譲渡損失と損益通算）
+   * 通算後の配当が合計所得金額に加算され基礎控除が減る場合、給与等にかかる所得税の増分も加算する。
+   */
+  function calcSeparate(I, D, L, ctx) {
+    var netDividend = Math.max(0, D - L);
+    var dc = calcDeductionLoss(ctx, netDividend);
+    var deductionLoss = dc.deductionLoss;
+    var dividendTax = separateTax(netDividend);
+    var incomeTaxIncrease = incomeTaxWithReconstruction(floor1000(I + deductionLoss)) -
+      incomeTaxWithReconstruction(floor1000(I));
+    var tax = dividendTax + incomeTaxIncrease;
     return {
       key: 'separate', name: '申告分離課税',
       tax: tax, net: D - tax, rate: D > 0 ? tax / D * 100 : 0,
-      taxableDividend: taxableDividend,
+      netDividend: netDividend,
+      taxableDividend: netDividend,
+      dividendTax: dividendTax,
+      incomeTaxIncrease: incomeTaxIncrease,
       lossUsed: Math.min(D, L),
       lossCarry: Math.max(0, L - D),
-      noMerit: L === 0
+      noMerit: L === 0 && incomeTaxIncrease === 0,
+      totalIncomeAfter: dc.totalIncomeAfter, basicDeductionAfter: dc.basicDeductionAfter,
+      deductionLoss: deductionLoss
     };
   }
 
   /**
    * 3方式を計算して判定する。
-   * @param {{I:number, D:number, L:number, kokuho:boolean}} p
+   * @param {{I:number, D:number, L:number, kokuho:boolean,
+   *          baseTotalIncome?:number, baseBasicDeduction?:number}} p
+   *   baseTotalIncome / baseBasicDeduction は「給与年収から自動換算」モードでのみ渡す
+   *   （配当を含まない元の合計所得金額と、それに対する基礎控除）。
    */
   function evaluate(p) {
     var I = Math.max(0, Math.floor(p.I));
     var D = Math.max(0, Math.floor(p.D));
     var L = Math.max(0, Math.floor(p.L));
+    var ctx = null;
+    if (typeof p.baseTotalIncome === 'number' && isFinite(p.baseTotalIncome)) {
+      var bti = Math.max(0, Math.floor(p.baseTotalIncome));
+      ctx = {
+        baseTotalIncome: bti,
+        baseBasicDeduction: typeof p.baseBasicDeduction === 'number' && isFinite(p.baseBasicDeduction)
+          ? p.baseBasicDeduction : calcBasicDeduction(bti)
+      };
+    }
     var a = calcNoFiling(D);
-    var b = calcComprehensive(I, D);
-    var c = calcSeparate(D, L);
+    var b = calcComprehensive(I, D, ctx);
+    var c = calcSeparate(I, D, L, ctx);
 
     // 国保料増加目安（申告で合計所得金額に算入される配当 × 10%）
     a.kokuhoUp = 0;
     b.kokuhoUp = Math.floor(D * KOKUHO_RATE);
-    c.kokuhoUp = Math.floor(c.taxableDividend * KOKUHO_RATE);
+    c.kokuhoUp = Math.floor(c.netDividend * KOKUHO_RATE);
 
     // 同額なら手間の少ない順（申告不要 → 申告分離 → 総合課税）を優先
     var order = [a, c, b];
@@ -135,6 +204,7 @@
 
     return {
       I: I, D: D, L: L, kokuho: !!p.kokuho,
+      considersBasicDeduction: !!ctx,
       methods: { none: a, comprehensive: b, separate: c },
       list: [a, b, c],
       bestTax: bestTax,
@@ -156,6 +226,7 @@
   var TaxLogic = {
     calcBaseIncomeTax: calcBaseIncomeTax,
     calcSalaryDeduction: calcSalaryDeduction,
+    calcDeductionLoss: calcDeductionLoss,
     calcBasicDeduction: calcBasicDeduction,
     salaryToTaxableIncome: salaryToTaxableIncome,
     calcNoFiling: calcNoFiling,
@@ -182,6 +253,7 @@
     return '±0円';
   };
   var diffClass = function (d) { return d < 0 ? 'pos' : d > 0 ? 'neg' : 'zero'; };
+  var man = function (n) { return (n / MAN).toLocaleString('ja-JP') + '万円'; };
   var pct = function (n) { return n.toFixed(3).replace(/\.?0+$/, '') + '%'; };
 
   var state = { mode: 'taxable' };
@@ -247,6 +319,9 @@
     return {
       I: I,
       conv: conv,
+      // 給与年収換算モードのみ：配当を含まない元の合計所得金額と基礎控除（基礎控除の段階変動の判定用）
+      baseTotalIncome: conv ? conv.totalIncome : undefined,
+      baseBasicDeduction: conv ? conv.basic : undefined,
       D: manToYen(clampMan($('div-num'))),
       L: manToYen(clampMan($('loss-num'))),
       kokuho: document.querySelector('input[name="insurance"]:checked').value === 'kokuho',
@@ -324,17 +399,34 @@
       else parts.push('申告分離課税は損益通算後の配当が0円のため増加なし');
       out.push(alertBox('amber', '国民健康保険料への影響',
         '総合課税・申告分離課税で申告した配当は合計所得金額に加算されるため、翌年度の保険料が増加する場合があります。' +
-        '本ツールでは申告に含めた配当の約10%を増加の目安としています（' + parts.join('、') + '）。申告不要を選択した配当は保険料の算定に含まれません。'));
+        '本ツールでは申告に含めた配当の約10%を増加の目安としています（' + parts.join('、') + '）。申告不要を選択した配当は保険料の算定に含まれません。' +
+        '<br><small>※すでに賦課限度額（上限）に達している場合は保険料が増えないことがあります。また、軽減判定の基準を超える場合は10%以上の増加となる場合があります。</small>'));
     }
 
     if (inp.dependent) {
       out.push(alertBox('red', '扶養控除・配偶者控除の判定への影響',
         '確定申告（総合課税・申告分離課税）を行うと、配当所得が合計所得金額に加算され、控除の所得要件に影響する場合があります。' +
         '令和8年分以降の扶養控除・配偶者控除の所得要件は<b>合計所得金額62万円以下</b>（給与収入のみの場合は給与収入136万円以下）です。' +
-        '申告不要を選択した配当は合計所得金額に含まれません。扶養者側の税額も変わる場合があるため、あわせてご確認ください。'));
+        '申告不要を選択した配当は合計所得金額に含まれません。扶養者側の税額も変わる場合があるため、あわせてご確認ください。' +
+        '<br><small>※配偶者控除の対象を外れても、所得に応じて配偶者特別控除が適用される場合があります。</small>'));
     }
 
-    if (r.I + r.D > CREDIT_BORDER && b.dHigh > 0) {
+    // 基礎控除の段階変動（令和8年分）：申告で合計所得金額が区分を超える場合
+    var dl = [];
+    if (b.deductionLoss > 0) dl.push({ name: '総合課税', loss: b.deductionLoss });
+    if (c.deductionLoss > 0) dl.push({ name: '申告分離課税', loss: c.deductionLoss });
+    if (dl.length) {
+      var same = dl.length === 2 && dl[0].loss === dl[1].loss;
+      var body = same
+        ? '総合課税・申告分離課税のいずれで申告しても、配当を申告することで合計所得金額が区分を超え、所得税の基礎控除が<b>' + man(dl[0].loss) + '減少</b>するため、税額に反映しています。'
+        : dl.map(function (x) {
+            return x.name + 'で申告すると、配当を申告することで合計所得金額が区分を超え、所得税の基礎控除が<b>' + man(x.loss) + '減少</b>するため、税額に反映しています。';
+          }).join('<br>');
+      body += '<br><small>※令和8年分の所得税の基礎控除は合計所得金額489万円・655万円・2,350万円などを境に段階的に変わります。住民税の基礎控除はこの段階制の対象外です。</small>';
+      out.push(alertBox('info', '所得税の基礎控除の減少', body));
+    }
+
+    if (b.dHigh > 0) {
       out.push(alertBox('info', '配当控除率が半分になる部分があります',
         '課税総所得金額（所得＋配当）が1,000万円を超える部分（' + yen(b.dHigh) + '）は、配当控除が所得税5%・住民税1.4%になります。'));
     }
@@ -381,11 +473,16 @@
     } else if (m.key === 'comprehensive') {
       lines.push('所得税の増分 <b>' + diffYen(m.diffIncomeTax) + '</b>（配当控除 ' + yen(m.creditIncome) + '）');
       lines.push('住民税の増分 <b>' + diffYen(m.diffResidentTax) + '</b>（配当控除 ' + yen(m.creditResident) + '）');
+      if (m.deductionLoss > 0) lines.push('所得税の増分には基礎控除の減少（' + man(m.deductionLoss) + '）の影響を含みます');
     } else {
       if (m.noMerit) {
         lines.push('譲渡損失の入力がないため、税額は申告不要と同額です。');
       } else {
-        lines.push('損益通算 <b>' + yen(m.lossUsed) + '</b> → 課税対象配当 <b>' + yen(m.taxableDividend) + '</b>');
+        if (m.lossUsed > 0) lines.push('損益通算 <b>' + yen(m.lossUsed) + '</b> → 課税対象配当 <b>' + yen(m.netDividend) + '</b>');
+        lines.push('配当にかかる税額（20.315%） <b>' + yen(m.dividendTax) + '</b>');
+        if (m.incomeTaxIncrease > 0) {
+          lines.push('基礎控除の減少（' + man(m.deductionLoss) + '）による給与等の所得税の増分 <b>' + diffYen(m.incomeTaxIncrease) + '</b>');
+        }
         if (m.lossCarry > 0) lines.push('通算しきれない損失 ' + yen(m.lossCarry) + ' は確定申告により翌年以降3年間繰越可能');
       }
     }
