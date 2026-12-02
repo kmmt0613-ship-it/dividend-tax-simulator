@@ -85,8 +85,8 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="pr-notice"><div class="container">※本ページにはプロモーション（広告）が含まれます。</div></div>
-  <header class="site-header">
+  <div class="pr-notice no-print"><div class="container">※本ページにはプロモーション（広告）が含まれます。</div></div>
+  <header class="site-header no-print">
     <div class="container">
       <p class="eyebrow">令和8年（2026年）分 確定申告対応</p>
       <h1>配当控除（総合課税）vs 申告分離・申告不要<br class="sp-only"> 税額比較シミュレーター</h1>
@@ -96,7 +96,7 @@
 
   <main class="container layout">
     <!-- ===== 入力 ===== -->
-    <section class="card input-card" aria-labelledby="input-title">
+    <section class="card input-card no-print" aria-labelledby="input-title">
       <h2 id="input-title" class="card-title">条件を入力</h2>
 
       <!-- 所得 -->
@@ -190,6 +190,26 @@
     <section class="result-col" aria-labelledby="result-title" aria-live="polite">
       <h2 id="result-title" class="visually-hidden">試算結果</h2>
 
+      <!-- 印刷用ヘッダー（画面では非表示） -->
+      <div class="print-only print-header">
+        <p class="print-title">配当金 課税方式比較 試算レポート（令和8年分確定申告対応）</p>
+        <p class="print-meta">試算日時：<span id="print-date">—</span>　｜　https://dividend-tax-simulator.kmmt0613.workers.dev/</p>
+      </div>
+
+      <!-- 印刷用 入力条件サマリー（画面では非表示） -->
+      <div class="print-only print-summary">
+        <p class="print-section-title">入力条件</p>
+        <table class="print-table" id="print-conditions"><tbody></tbody></table>
+      </div>
+
+      <div class="print-bar no-print">
+        <button type="button" class="print-btn" id="print-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9V3h12v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="3" y="9" width="18" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          試算結果をPDF保存 / 印刷
+        </button>
+        <span class="print-hint">※印刷ダイアログで「PDFに保存」を選択するとPDFファイルとして保存できます</span>
+      </div>
+
       <div id="banner" class="banner"></div>
 
       <div id="alerts" class="alerts"></div>
@@ -213,11 +233,13 @@
           <li>国保料の増加目安は「申告に含めた配当（通算後）× 10%」の簡易計算です。</li>
         </ul>
       </div>
+
+      <p class="print-only print-disclaimer">本レポートは国内上場株式の配当金（令和8年分税制）を前提とした概算です。最終判断は税務署・税理士またはお住まいの自治体にご確認ください。</p>
     </section>
   </main>
 
   <!-- ===== 関連サービス（広告） ===== -->
-  <div class="container promo">
+  <div class="container promo no-print">
     <section class="card promo-card" aria-labelledby="pa">
       <div class="promo-head">
         <h2 id="pa" class="guide-title">非課税で配当を受け取る選択肢（新NISA対応のネット証券）</h2>
@@ -290,7 +312,7 @@
   </div>
 
   <!-- ===== 解説 ===== -->
-  <div class="container guide">
+  <div class="container guide no-print">
     <section class="card guide-card" aria-labelledby="g1">
       <h2 id="g1" class="guide-title">配当金の3つの課税方式の違い（申告不要・総合課税・申告分離課税）</h2>
       <p>国内上場株式の配当金は、受け取る時点で20.315%（所得税・復興特別所得税15.315%＋住民税5%）が源泉徴収されます。そのまま確定申告をしない「申告不要」のほか、確定申告で「総合課税」または「申告分離課税」を選択することもでき、どの方式で税額が少なくなるかは所得の水準や譲渡損失の有無によって変わります。</p>
@@ -396,7 +418,7 @@
     </section>
   </div>
 
-  <footer class="site-footer">
+  <footer class="site-footer no-print">
     <div class="container">
       <p class="disclaimer">本シミュレーターは、令和8年（2026年）分の確定申告（2027年提出）を想定し、国内上場株式の配当金を対象とした概算です。給与年収からの換算は令和8年分の給与所得控除・基礎控除による簡易計算です。実際の税額・国民健康保険料は各種控除やお住まいの自治体により異なるため、申告にあたっては税務署・税理士またはお住まいの自治体にご確認ください。</p>
       <nav class="footer-links" aria-label="サイト情報">

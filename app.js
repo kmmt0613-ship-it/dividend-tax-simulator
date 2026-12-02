@@ -341,10 +341,52 @@
     }
 
     var r = evaluate(inp);
+    renderPrintSummary(inp);
     renderBanner(r);
     renderAlerts(r, inp);
     renderMethods(r);
     renderChart(r);
+  }
+
+  /* ---------- 印刷用：入力条件サマリー・試算日時 ---------- */
+  var manLabel = function (v) { return Number(v).toLocaleString('ja-JP', { maximumFractionDigits: 4 }) + '万円'; };
+
+  function renderPrintSummary(inp) {
+    var tbody = document.querySelector('#print-conditions tbody');
+    if (!tbody) return;
+    var rows = [];
+    if (state.mode === 'salary') {
+      rows.push(['入力モード', '給与年収から自動換算（令和8年分の給与所得控除・基礎控除）']);
+      rows.push(['給与年収', manLabel(clampMan($('salary-num')))]);
+      rows.push(['換算後の課税所得（目安）', yen(inp.conv.taxable) + '（合計所得金額 ' + yen(inp.conv.totalIncome) +
+        '・基礎控除 ' + yen(inp.conv.basic) + '・社会保険料 ' + yen(inp.conv.social) + '）']);
+    } else {
+      rows.push(['入力モード', '課税所得を直接入力（基礎控除の段階変動は考慮しない）']);
+      rows.push(['課税所得（配当を含まない）', manLabel(clampMan($('taxable-num')))]);
+    }
+    rows.push(['年間配当金（税引前）', manLabel(clampMan($('div-num')))]);
+    rows.push(['加入している健康保険', inp.kokuho ? '国民健康保険（自営業・無職・年金等）' : '社会保険（会社員・公務員）']);
+    rows.push(['当年の株式譲渡損失', manLabel(clampMan($('loss-num')))]);
+    rows.push(['扶養に入っている', inp.dependent ? 'はい' : 'いいえ']);
+    tbody.innerHTML = rows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('');
+  }
+
+  function stampPrintDate() {
+    var el = $('print-date');
+    if (!el) return;
+    var d = new Date();
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    el.textContent = d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  /** 印刷時はグラフをA4の印字幅に合わせて描き直し、終了後に画面サイズへ戻す */
+  var PRINT_CHART_W = 660, PRINT_CHART_H = 190;
+  function onPrintStart() {
+    stampPrintDate();
+    if (chart) chart.resize(PRINT_CHART_W, PRINT_CHART_H);
+  }
+  function onPrintEnd() {
+    if (chart) chart.resize();
   }
 
   /* ---------- 試算結果バナー ---------- */
@@ -566,6 +608,20 @@
       el.addEventListener('change', update);
     });
     $('dependent').addEventListener('change', update);
+
+    $('print-btn').addEventListener('click', function () {
+      stampPrintDate();
+      window.print();
+    });
+    window.addEventListener('beforeprint', onPrintStart);
+    window.addEventListener('afterprint', onPrintEnd);
+    if (window.matchMedia) {
+      var mq = window.matchMedia('print');
+      var onMq = function (e) { if (e.matches) onPrintStart(); else onPrintEnd(); };
+      if (mq.addEventListener) mq.addEventListener('change', onMq);
+      else if (mq.addListener) mq.addListener(onMq);
+    }
+    stampPrintDate();
 
     document.querySelectorAll('.tab').forEach(function (tab) {
       tab.addEventListener('click', function () {
