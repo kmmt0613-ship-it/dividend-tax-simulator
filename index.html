@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>配当金 課税方式 判定シミュレーター</title>
+  <meta name="description" content="国内上場株式の配当金について、申告不要・総合課税（配当控除）・申告分離課税のどれが得かを自動判定。令和6年以降の課税方式一致に対応、国保料・扶養への影響も表示します。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <p class="eyebrow">令和6年（2024年分）以降の税制対応</p>
+      <h1>配当控除（総合課税）vs 申告分離・申告不要<br class="sp-only"> 自動判定シミュレーター</h1>
+      <p class="lead">国内上場株式の配当金を「確定申告すべきか・どの方式が得か」を、所得・配当額・健康保険から自動で判定します。</p>
+    </div>
+  </header>
+
+  <main class="container layout">
+    <!-- ===== 入力 ===== -->
+    <section class="card input-card" aria-labelledby="input-title">
+      <h2 id="input-title" class="card-title">条件を入力</h2>
+
+      <!-- 所得 -->
+      <div class="field">
+        <div class="field-label">あなたの所得</div>
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab is-active" role="tab" aria-selected="true" data-mode="taxable" id="tab-taxable">課税所得を直接入力</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-mode="salary" id="tab-salary">給与年収から自動換算（目安）</button>
+        </div>
+
+        <div class="tab-panel" data-panel="taxable">
+          <div class="range-row">
+            <input type="range" id="taxable-range" min="0" max="2000" step="10" value="400" aria-label="課税所得（スライダー）">
+            <div class="num-wrap">
+              <input type="number" id="taxable-num" min="0" max="2000" step="any" value="400" inputmode="decimal" aria-label="課税所得（万円）">
+              <span class="unit">万円</span>
+            </div>
+          </div>
+          <p class="hint">源泉徴収票の「給与所得控除後の金額」から「所得控除の額の合計額」を引いた金額が目安です（配当を含まない）。</p>
+        </div>
+
+        <div class="tab-panel" data-panel="salary" hidden>
+          <div class="range-row">
+            <input type="range" id="salary-range" min="100" max="2500" step="10" value="650" aria-label="給与年収（スライダー）">
+            <div class="num-wrap">
+              <input type="number" id="salary-num" min="100" max="2500" step="any" value="650" inputmode="decimal" aria-label="給与年収（万円）">
+              <span class="unit">万円</span>
+            </div>
+          </div>
+          <div class="converted">
+            <div class="converted-row"><span>給与所得控除</span><span id="cv-salary-ded">—</span></div>
+            <div class="converted-row"><span>社会保険料（年収×15%・上限180万円）</span><span id="cv-social">—</span></div>
+            <div class="converted-row"><span>基礎控除</span><span>480,000円</span></div>
+            <div class="converted-row total"><span>換算後の課税所得（目安）</span><span id="cv-taxable">—</span></div>
+          </div>
+          <p class="hint">扶養控除・生命保険料控除・iDeCo等は考慮しない簡易換算です。</p>
+        </div>
+      </div>
+
+      <!-- 配当 -->
+      <div class="field">
+        <label class="field-label" for="div-num">年間配当金<span class="sub">（国内上場株式・特定口座 源泉徴収あり／税引前）</span></label>
+        <div class="range-row">
+          <input type="range" id="div-range" min="1" max="500" step="1" value="30" aria-label="年間配当金（スライダー）">
+          <div class="num-wrap">
+            <input type="number" id="div-num" min="1" max="500" step="any" value="30" inputmode="decimal">
+            <span class="unit">万円</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 健康保険 -->
+      <div class="field">
+        <div class="field-label" id="ins-label">加入している健康保険</div>
+        <div class="segment" role="radiogroup" aria-labelledby="ins-label">
+          <label class="segment-item">
+            <input type="radio" name="insurance" value="shaho" checked>
+            <span>会社員・公務員<small>（社会保険）</small></span>
+          </label>
+          <label class="segment-item">
+            <input type="radio" name="insurance" value="kokuho">
+            <span>自営業・無職・年金等<small>（国民健康保険）</small></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 譲渡損失 -->
+      <div class="field">
+        <label class="field-label" for="loss-num">株式の譲渡損失<span class="sub">（任意・損益通算したい額）</span></label>
+        <div class="num-wrap num-wrap--wide">
+          <input type="number" id="loss-num" min="0" max="500" step="any" value="0" inputmode="decimal">
+          <span class="unit">万円</span>
+        </div>
+        <p class="hint">特定口座で確定した上場株式の売却損（0〜500万円）。</p>
+      </div>
+
+      <!-- 扶養 -->
+      <div class="field">
+        <label class="check">
+          <input type="checkbox" id="dependent">
+          <span>配偶者や親の扶養に入っている（扶養控除の対象）</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- ===== 結果 ===== -->
+    <section class="result-col" aria-labelledby="result-title" aria-live="polite">
+      <h2 id="result-title" class="visually-hidden">判定結果</h2>
+
+      <div id="banner" class="banner"></div>
+
+      <div id="alerts" class="alerts"></div>
+
+      <div class="method-grid" id="method-grid"></div>
+
+      <div class="card chart-card">
+        <h3 class="card-title">手取り配当金と税額の比較</h3>
+        <div class="chart-wrap"><canvas id="chart" aria-label="3方式の手取り配当金と税額の比較グラフ" role="img"></canvas></div>
+      </div>
+
+      <div class="card info-card">
+        <h3 class="card-title">計算の前提</h3>
+        <ul class="info-list">
+          <li>令和6年分以降は、配当所得の課税方式を<strong>所得税と住民税で一致</strong>させる必要があるため、総合課税は住民税も総合課税（10%・配当控除あり）で計算しています。</li>
+          <li>配当控除は課税総所得金額1,000万円以下の部分が所得税10%・住民税2.8%、超える部分が所得税5%・住民税1.4%です。</li>
+          <li>所得税には復興特別所得税（2.1%）を含みます。申告不要・申告分離課税は20.315%です。</li>
+          <li>国保料の増加目安は「申告に含めた配当（通算後）× 10%」の簡易計算です。</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="disclaimer">本シミュレーターは国内上場株式の配当金（令和6年以降の税制）を前提とした概算です。実際の確定申告・国保料は自治体や各種控除により異なるため、最終判断は税務署・税理士またはお住まいの自治体にご確認ください。</p>
+      <div class="sister">
+        <span class="sister-label">姉妹ツール</span>
+        <a href="https://yoc-simulator.kmmt0613.workers.dev/" target="_blank" rel="noopener">高配当株の増配率＆YOC推移シミュレーター →</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
