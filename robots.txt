@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dividend-tax-simulator.kmmt0613.workers.dev/sitemap.xml

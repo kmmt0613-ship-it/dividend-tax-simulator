@@ -3,8 +3,81 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>配当金 課税方式 判定シミュレーター</title>
-  <meta name="description" content="国内上場株式の配当金について、申告不要・総合課税（配当控除）・申告分離課税のどれが得かを自動判定。令和6年以降の課税方式一致に対応、国保料・扶養への影響も表示します。">
+  <title>配当控除シミュレーション｜総合課税・申告分離・申告不要の税額比較【令和8年分確定申告対応】</title>
+  <meta name="description" content="配当金を確定申告する場合の税額を、申告不要・総合課税（配当控除）・申告分離課税の3方式で比較するシミュレーター。課税所得695万円を境にした税率の違いや、国民健康保険料・扶養判定への影響も確認できます。令和8年（2026年）分の給与所得控除・基礎控除に対応。">
+  <link rel="canonical" href="https://dividend-tax-simulator.kmmt0613.workers.dev/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="配当金 課税方式 比較シミュレーター">
+  <meta property="og:url" content="https://dividend-tax-simulator.kmmt0613.workers.dev/">
+  <meta property="og:title" content="配当控除シミュレーション｜総合課税・申告分離・申告不要の税額比較【令和8年分】">
+  <meta property="og:description" content="配当金の課税方式（申告不要・総合課税・申告分離課税）ごとの税額・手取り・国保料や扶養判定への影響を比較。令和8年（2026年）分確定申告対応。">
+  <meta property="og:image" content="https://dividend-tax-simulator.kmmt0613.workers.dev/ogp.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="配当控除シミュレーター：総合課税 vs 申告分離 vs 申告不要 比較シミュレーター（令和8年分確定申告対応）">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="配当控除シミュレーション｜総合課税・申告分離・申告不要の税額比較【令和8年分】">
+  <meta name="twitter:description" content="配当金の課税方式（申告不要・総合課税・申告分離課税）ごとの税額・手取り・国保料や扶養判定への影響を比較。令和8年（2026年）分確定申告対応。">
+  <meta name="twitter:image" content="https://dividend-tax-simulator.kmmt0613.workers.dev/ogp.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "配当控除（総合課税）vs 申告分離・申告不要 税額比較シミュレーター",
+    "url": "https://dividend-tax-simulator.kmmt0613.workers.dev/",
+    "description": "国内上場株式の配当金について、申告不要・総合課税（配当控除）・申告分離課税の3方式の税額・手取り・国民健康保険料や扶養判定への影響を試算して比較するシミュレーター。令和8年（2026年）分確定申告対応。",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "All",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "ja",
+    "isAccessibleForFree": true,
+    "image": "https://dividend-tax-simulator.kmmt0613.workers.dev/ogp.png",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "新NISAの配当金は確定申告が必要？",
+        "acceptedAnswer": { "@type": "Answer", "text": "NISA口座で受け取った配当金は非課税のため、確定申告は不要で、申告の対象にもなりません。なお、国内上場株式の配当金をNISA口座で非課税として受け取るには、配当金の受取方法を「株式数比例配分方式」にしておく必要があります。それ以外の受取方法の場合は20.315%が源泉徴収されます。" }
+      },
+      {
+        "@type": "Question",
+        "name": "外国株（米国株）の配当にも配当控除は使える？",
+        "acceptedAnswer": { "@type": "Answer", "text": "外国株の配当は配当控除の対象外です。総合課税を選択すること自体はできますが、配当控除が適用されないため、課税所得によっては申告不要より税額が増える場合があります。一方、米国株の配当は米国で10%が源泉徴収されており、確定申告で外国税額控除を適用すると、二重課税の調整を受けられる場合があります。J-REITの分配金も配当控除の対象外です。本ツールは国内上場株式の配当金を対象としています。" }
+      },
+      {
+        "@type": "Question",
+        "name": "課税所得が695万円を少し超えた場合はどうなる？",
+        "acceptedAnswer": { "@type": "Answer", "text": "所得税は超過累進税率のため、配当を含む課税所得のうち695万円を超えた部分にのみ23%の税率が適用されます。総合課税で配当控除を適用した後の税率は、695万円以下の部分が約17.4%（所得税10.21%＋住民税7.2%）、695万円超900万円以下の部分が約20.5%（所得税13.27%＋住民税7.2%）です。配当全体の税額は両方の部分の合計で決まるため、少し超えた程度であれば、総合課税の税額が申告不要（20.315%）を下回る場合もあります。具体的な税額差は本シミュレーターで確認できます。" }
+      },
+      {
+        "@type": "Question",
+        "name": "特定口座（源泉徴収あり）で損益通算したい場合は？",
+        "acceptedAnswer": { "@type": "Answer", "text": "同じ証券会社の特定口座（源泉徴収あり）内では、配当金の受取方法を「株式数比例配分方式」にしていれば、譲渡損失と配当金が自動的に損益通算され、確定申告は不要です。異なる証券会社の口座間で損益通算する場合は、確定申告で譲渡損失と配当を申告分離課税として申告します。通算しきれない損失を翌年以降3年間繰り越す場合も確定申告が必要です。申告した配当は合計所得金額に加算されるため、国民健康保険料や扶養判定への影響もあわせて確認してください。" }
+      },
+      {
+        "@type": "Question",
+        "name": "令和8年分の基礎控除引き上げは計算に影響する？",
+        "acceptedAnswer": { "@type": "Answer", "text": "本ツールの3方式の税額差は、配当を含まない課税所得と配当額から計算しています。令和8年分は基礎控除と給与所得控除が見直され、同じ給与年収でも課税所得が以前より低くなる場合があります。その結果、330万円・695万円などの税率の境界との位置関係が変わり、税額差に影響することがあります。「給与年収から自動換算」タブは令和8年分の給与所得控除（最低74万円）と基礎控除（合計所得金額に応じて最大104万円）で換算しています。課税所得を直接入力する場合は、令和8年分の基準で計算した金額を入力してください。" }
+      },
+      {
+        "@type": "Question",
+        "name": "配当金の課税方式は銘柄ごとに選べる？",
+        "acceptedAnswer": { "@type": "Answer", "text": "申告するか申告不要とするかは、1回に支払を受ける配当ごと（源泉徴収ありの特定口座内の配当は口座ごと）に選択できます。ただし、申告する上場株式等の配当については、総合課税と申告分離課税のいずれかに統一する必要があります。" }
+      }
+    ]
+  }
+  </script>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e3a8a'/%3E%3Cpath d='M8 22h4v-6H8zm6 0h4V10h-4zm6 0h4v-9h-4z' fill='%2310b981'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -13,9 +86,9 @@
 <body>
   <header class="site-header">
     <div class="container">
-      <p class="eyebrow">令和6年（2024年分）以降の税制対応</p>
-      <h1>配当控除（総合課税）vs 申告分離・申告不要<br class="sp-only"> 自動判定シミュレーター</h1>
-      <p class="lead">国内上場株式の配当金を「確定申告すべきか・どの方式が得か」を、所得・配当額・健康保険から自動で判定します。</p>
+      <p class="eyebrow">令和8年（2026年）分 確定申告対応</p>
+      <h1>配当控除（総合課税）vs 申告分離・申告不要<br class="sp-only"> 税額比較シミュレーター</h1>
+      <p class="lead">国内上場株式の配当金について、申告不要・総合課税（配当控除）・申告分離課税の3方式の税額・手取り・制度上の影響を、所得・配当額・健康保険の条件から試算して比較します。</p>
     </div>
   </header>
 
@@ -34,30 +107,31 @@
 
         <div class="tab-panel" data-panel="taxable">
           <div class="range-row">
-            <input type="range" id="taxable-range" min="0" max="2000" step="10" value="400" aria-label="課税所得（スライダー）">
+            <input type="range" id="taxable-range" min="0" max="2000" step="10" value="400" aria-label="課税所得（スライダー 0〜2,000万円）">
             <div class="num-wrap">
-              <input type="number" id="taxable-num" min="0" max="2000" step="any" value="400" inputmode="decimal" aria-label="課税所得（万円）">
+              <input type="number" id="taxable-num" min="0" max="10000" step="any" value="400" inputmode="decimal" aria-label="課税所得（万円・最大1億円）">
               <span class="unit">万円</span>
             </div>
           </div>
-          <p class="hint">源泉徴収票の「給与所得控除後の金額」から「所得控除の額の合計額」を引いた金額が目安です（配当を含まない）。</p>
+          <p class="hint">源泉徴収票の「給与所得控除後の金額」から「所得控除の額の合計額」を引いた金額が目安です（配当を含まない）。スライダーは2,000万円まで、数値欄は1億円まで入力できます。</p>
         </div>
 
         <div class="tab-panel" data-panel="salary" hidden>
           <div class="range-row">
-            <input type="range" id="salary-range" min="100" max="2500" step="10" value="650" aria-label="給与年収（スライダー）">
+            <input type="range" id="salary-range" min="100" max="2500" step="10" value="650" aria-label="給与年収（スライダー 100〜2,500万円）">
             <div class="num-wrap">
-              <input type="number" id="salary-num" min="100" max="2500" step="any" value="650" inputmode="decimal" aria-label="給与年収（万円）">
+              <input type="number" id="salary-num" min="0" max="10000" step="any" value="650" inputmode="decimal" aria-label="給与年収（万円・最大1億円）">
               <span class="unit">万円</span>
             </div>
           </div>
           <div class="converted">
-            <div class="converted-row"><span>給与所得控除</span><span id="cv-salary-ded">—</span></div>
+            <div class="converted-row"><span>給与所得控除（令和8年分）</span><span id="cv-salary-ded">—</span></div>
+            <div class="converted-row"><span>合計所得金額（目安）</span><span id="cv-total">—</span></div>
             <div class="converted-row"><span>社会保険料（年収×15%・上限180万円）</span><span id="cv-social">—</span></div>
-            <div class="converted-row"><span>基礎控除</span><span>480,000円</span></div>
+            <div class="converted-row"><span>基礎控除（令和8年分）</span><span id="cv-basic">—</span></div>
             <div class="converted-row total"><span>換算後の課税所得（目安）</span><span id="cv-taxable">—</span></div>
           </div>
-          <p class="hint">扶養控除・生命保険料控除・iDeCo等は考慮しない簡易換算です。</p>
+          <p class="hint">令和8年分の給与所得控除・基礎控除（合計所得金額に応じた段階制）による簡易換算です。扶養控除・生命保険料控除・iDeCo等は考慮していません。</p>
         </div>
       </div>
 
@@ -65,12 +139,13 @@
       <div class="field">
         <label class="field-label" for="div-num">年間配当金<span class="sub">（国内上場株式・特定口座 源泉徴収あり／税引前）</span></label>
         <div class="range-row">
-          <input type="range" id="div-range" min="1" max="500" step="1" value="30" aria-label="年間配当金（スライダー）">
+          <input type="range" id="div-range" min="1" max="500" step="1" value="30" aria-label="年間配当金（スライダー 1〜500万円）">
           <div class="num-wrap">
-            <input type="number" id="div-num" min="1" max="500" step="any" value="30" inputmode="decimal">
+            <input type="number" id="div-num" min="1" max="10000" step="any" value="30" inputmode="decimal">
             <span class="unit">万円</span>
           </div>
         </div>
+        <p class="hint">スライダーは500万円まで、数値欄は1億円まで入力できます。</p>
       </div>
 
       <!-- 健康保険 -->
@@ -92,24 +167,24 @@
       <div class="field">
         <label class="field-label" for="loss-num">株式の譲渡損失<span class="sub">（任意・損益通算したい額）</span></label>
         <div class="num-wrap num-wrap--wide">
-          <input type="number" id="loss-num" min="0" max="500" step="any" value="0" inputmode="decimal">
+          <input type="number" id="loss-num" min="0" max="10000" step="any" value="0" inputmode="decimal">
           <span class="unit">万円</span>
         </div>
-        <p class="hint">特定口座で確定した上場株式の売却損（0〜500万円）。</p>
+        <p class="hint">特定口座で確定した上場株式等の売却損（0〜1億円）。</p>
       </div>
 
       <!-- 扶養 -->
       <div class="field">
         <label class="check">
           <input type="checkbox" id="dependent">
-          <span>配偶者や親の扶養に入っている（扶養控除の対象）</span>
+          <span>配偶者や親の扶養に入っている（扶養控除・配偶者控除の対象）</span>
         </label>
       </div>
     </section>
 
     <!-- ===== 結果 ===== -->
     <section class="result-col" aria-labelledby="result-title" aria-live="polite">
-      <h2 id="result-title" class="visually-hidden">判定結果</h2>
+      <h2 id="result-title" class="visually-hidden">試算結果</h2>
 
       <div id="banner" class="banner"></div>
 
@@ -125,18 +200,107 @@
       <div class="card info-card">
         <h3 class="card-title">計算の前提</h3>
         <ul class="info-list">
-          <li>令和6年分以降は、配当所得の課税方式を<strong>所得税と住民税で一致</strong>させる必要があるため、総合課税は住民税も総合課税（10%・配当控除あり）で計算しています。</li>
+          <li>令和6年度分の住民税以降は、配当所得の課税方式を<strong>所得税と住民税で一致</strong>させる必要があるため、総合課税は住民税も総合課税（10%・配当控除あり）で計算しています。</li>
           <li>配当控除は課税総所得金額1,000万円以下の部分が所得税10%・住民税2.8%、超える部分が所得税5%・住民税1.4%です。</li>
           <li>所得税には復興特別所得税（2.1%）を含みます。申告不要・申告分離課税は20.315%です。</li>
+          <li>「申告不要との税額差」は、▲が申告不要より税額が少ない（還付目安）、＋が多いことを示します。</li>
           <li>国保料の増加目安は「申告に含めた配当（通算後）× 10%」の簡易計算です。</li>
         </ul>
       </div>
     </section>
   </main>
 
+  <!-- ===== 解説 ===== -->
+  <div class="container guide">
+    <section class="card guide-card" aria-labelledby="g1">
+      <h2 id="g1" class="guide-title">配当金の3つの課税方式の違い（申告不要・総合課税・申告分離課税）</h2>
+      <p>国内上場株式の配当金は、受け取る時点で20.315%（所得税・復興特別所得税15.315%＋住民税5%）が源泉徴収されます。そのまま確定申告をしない「申告不要」のほか、確定申告で「総合課税」または「申告分離課税」を選択することもでき、どの方式で税額が少なくなるかは所得の水準や譲渡損失の有無によって変わります。</p>
+      <div class="table-scroll">
+        <table class="cmp-table">
+          <thead>
+            <tr><th scope="col"></th><th scope="col">申告不要</th><th scope="col">総合課税</th><th scope="col">申告分離課税</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">確定申告</th><td>不要</td><td>必要</td><td>必要</td></tr>
+            <tr><th scope="row">税率</th><td>20.315%（源泉徴収で完結）</td><td>累進税率（所得税5〜45%＋住民税10%）</td><td>20.315%</td></tr>
+            <tr><th scope="row">配当控除</th><td>なし</td><td>あり</td><td>なし</td></tr>
+            <tr><th scope="row">譲渡損失との損益通算</th><td>同一の特定口座内のみ</td><td>不可</td><td>可（繰越控除も可）</td></tr>
+            <tr><th scope="row">合計所得金額への加算</th><td>加算されない</td><td>加算される</td><td>加算される</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="guide-note">合計所得金額に加算されると、国民健康保険料や扶養控除・配偶者控除の判定などに影響する場合があります。</p>
+    </section>
+
+    <section class="card guide-card" aria-labelledby="g2">
+      <h2 id="g2" class="guide-title">総合課税（配当控除）で税率が逆転する目安「課税所得695万円」とは？</h2>
+      <p>総合課税を選ぶと、配当は給与などのほかの所得と合算され、累進税率で課税されます。そのうえで配当控除（課税総所得金額1,000万円以下の部分は所得税10%・住民税2.8%）が差し引かれるため、配当にかかる実質的な税率は、配当を含めた課税所得の水準によって次のように変わります。</p>
+      <div class="table-scroll">
+        <table class="cmp-table cmp-table--rates">
+          <thead>
+            <tr><th scope="col">課税所得（配当を含む）</th><th scope="col">所得税率</th><th scope="col">総合課税の実質税率（目安）</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">330万円以下</th><td>5%・10%</td><td>約7.2%以下</td></tr>
+            <tr><th scope="row">330万円超 695万円以下</th><td>20%</td><td>約17.4%</td></tr>
+            <tr class="is-border"><th scope="row">695万円超 900万円以下</th><td>23%</td><td>約20.5%</td></tr>
+            <tr><th scope="row">900万円超 1,000万円以下</th><td>33%</td><td>約30.7%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>申告不要・申告分離課税の税率は一律20.315%です。課税所得695万円以下の部分では総合課税の実質税率（約17.4%）がこれを下回り、695万円を超える部分では上回ります（約20.5%）。このため「課税所得695万円」が、総合課税と申告不要の税率が入れ替わる目安とされています。実際の税額は、695万円の前後にまたがる配当の配分によって決まります。</p>
+      <h3 class="guide-sub">令和6年度以降の「所得税・住民税の課税方式の一致」</h3>
+      <p>以前は、所得税は総合課税で申告し、住民税は申告不要とするなど、所得税と住民税で異なる課税方式を選択することができました。令和4年度税制改正により、令和6年度分の住民税以降はこの取扱いが廃止され、所得税で選択した課税方式が住民税にも適用されます。総合課税を選択した場合は住民税も総合課税（税率10%・配当控除2.8%）となり、申告した配当は住民税の計算上も合計所得金額に含まれます。本シミュレーターはこのルールを前提に計算しています。</p>
+    </section>
+
+    <section class="card guide-card" aria-labelledby="g3">
+      <h2 id="g3" class="guide-title">確定申告を行う前に確認しておきたい2つのポイント（国民健康保険料・扶養判定への影響）</h2>
+      <div class="point-grid">
+        <div class="point">
+          <h3 class="guide-sub"><span class="point-num">1</span>国民健康保険料への影響</h3>
+          <p>総合課税・申告分離課税で申告した配当は合計所得金額に加算されるため、国民健康保険に加入している場合、翌年度の保険料が増加する場合があります。保険料の所得割は自治体ごとに料率が異なり、本ツールでは配当の約10%を目安として表示しています。後期高齢者医療制度の保険料や介護保険料、医療費の自己負担割合の判定などにも、合計所得金額が用いられる場合があります。会社員などで勤務先の社会保険に加入している場合、保険料は給与にもとづいて計算されるため、配当の申告による保険料への影響はありません。</p>
+        </div>
+        <div class="point">
+          <h3 class="guide-sub"><span class="point-num">2</span>扶養控除・配偶者控除の判定への影響</h3>
+          <p>令和8年分以降、扶養控除・配偶者控除の対象となる親族の所得要件は合計所得金額62万円以下（給与収入のみの場合は給与収入136万円以下）です。配当を確定申告すると配当所得が合計所得金額に加算され、控除の所得要件に影響する場合があります。申告不要を選択した配当は合計所得金額に含まれません。扶養する側の所得税・住民税にも影響が及ぶ場合があるため、世帯全体の税額で確認することが考えられます。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card guide-card" aria-labelledby="g4">
+      <h2 id="g4" class="guide-title">よくある質問（FAQ）</h2>
+      <div class="faq">
+        <details class="faq-item">
+          <summary>新NISAの配当金は確定申告が必要？</summary>
+          <p>NISA口座で受け取った配当金は非課税のため、確定申告は不要で、申告の対象にもなりません。なお、国内上場株式の配当金をNISA口座で非課税として受け取るには、配当金の受取方法を「株式数比例配分方式」にしておく必要があります。それ以外の受取方法の場合は20.315%が源泉徴収されます。</p>
+        </details>
+        <details class="faq-item">
+          <summary>外国株（米国株）の配当にも配当控除は使える？</summary>
+          <p>外国株の配当は配当控除の対象外です。総合課税を選択すること自体はできますが、配当控除が適用されないため、課税所得によっては申告不要より税額が増える場合があります。一方、米国株の配当は米国で10%が源泉徴収されており、確定申告で外国税額控除を適用すると、二重課税の調整を受けられる場合があります。J-REITの分配金も配当控除の対象外です。本ツールは国内上場株式の配当金を対象としています。</p>
+        </details>
+        <details class="faq-item">
+          <summary>課税所得が695万円を少し超えた場合はどうなる？</summary>
+          <p>所得税は超過累進税率のため、配当を含む課税所得のうち695万円を超えた部分にのみ23%の税率が適用されます。総合課税で配当控除を適用した後の税率は、695万円以下の部分が約17.4%（所得税10.21%＋住民税7.2%）、695万円超900万円以下の部分が約20.5%（所得税13.27%＋住民税7.2%）です。配当全体の税額は両方の部分の合計で決まるため、少し超えた程度であれば、総合課税の税額が申告不要（20.315%）を下回る場合もあります。具体的な税額差は本シミュレーターで確認できます。</p>
+        </details>
+        <details class="faq-item">
+          <summary>特定口座（源泉徴収あり）で損益通算したい場合は？</summary>
+          <p>同じ証券会社の特定口座（源泉徴収あり）内では、配当金の受取方法を「株式数比例配分方式」にしていれば、譲渡損失と配当金が自動的に損益通算され、確定申告は不要です。異なる証券会社の口座間で損益通算する場合は、確定申告で譲渡損失と配当を申告分離課税として申告します。通算しきれない損失を翌年以降3年間繰り越す場合も確定申告が必要です。申告した配当は合計所得金額に加算されるため、国民健康保険料や扶養判定への影響もあわせて確認してください。</p>
+        </details>
+        <details class="faq-item">
+          <summary>令和8年分の基礎控除引き上げは計算に影響する？</summary>
+          <p>本ツールの3方式の税額差は、配当を含まない課税所得と配当額から計算しています。令和8年分は基礎控除と給与所得控除が見直され、同じ給与年収でも課税所得が以前より低くなる場合があります。その結果、330万円・695万円などの税率の境界との位置関係が変わり、税額差に影響することがあります。「給与年収から自動換算」タブは令和8年分の給与所得控除（最低74万円）と基礎控除（合計所得金額に応じて最大104万円）で換算しています。課税所得を直接入力する場合は、令和8年分の基準で計算した金額を入力してください。</p>
+        </details>
+        <details class="faq-item">
+          <summary>配当金の課税方式は銘柄ごとに選べる？</summary>
+          <p>申告するか申告不要とするかは、1回に支払を受ける配当ごと（源泉徴収ありの特定口座内の配当は口座ごと）に選択できます。ただし、申告する上場株式等の配当については、総合課税と申告分離課税のいずれかに統一する必要があります。</p>
+        </details>
+      </div>
+    </section>
+  </div>
+
   <footer class="site-footer">
     <div class="container">
-      <p class="disclaimer">本シミュレーターは国内上場株式の配当金（令和6年以降の税制）を前提とした概算です。実際の確定申告・国保料は自治体や各種控除により異なるため、最終判断は税務署・税理士またはお住まいの自治体にご確認ください。</p>
+      <p class="disclaimer">本シミュレーターは、令和8年（2026年）分の確定申告（2027年提出）を想定し、国内上場株式の配当金を対象とした概算です。給与年収からの換算は令和8年分の給与所得控除・基礎控除による簡易計算です。実際の税額・国民健康保険料は各種控除やお住まいの自治体により異なるため、申告にあたっては税務署・税理士またはお住まいの自治体にご確認ください。</p>
       <div class="sister">
         <span class="sister-label">姉妹ツール</span>
         <a href="https://yoc-simulator.kmmt0613.workers.dev/" target="_blank" rel="noopener">高配当株の増配率＆YOC推移シミュレーター →</a>

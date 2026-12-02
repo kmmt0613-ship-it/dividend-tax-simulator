@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>OGP source</title>
+<!-- ogp.png の元データ。tools/build-ogp.sh で 1200x630 の PNG に書き出す -->
+<style>
+  @font-face { font-family: "NotoJP"; src: local("Noto Sans JP"), url("file:///C:/Windows/Fonts/NotoSansJP-VF.ttf"); font-weight: 100 900; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: "NotoJP", "Yu Gothic", "Meiryo", sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    position: relative;
+  }
+  .band { position: absolute; left: 0; top: 0; bottom: 0; width: 24px; background: #1e3a8a; }
+  .band::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 38%; background: #10b981; }
+  .wrap { position: absolute; left: 88px; right: 80px; top: 70px; bottom: 60px; display: flex; flex-direction: column; }
+  .pill {
+    align-self: flex-start;
+    font-size: 26px; font-weight: 700; color: #ffffff;
+    background: #059669; padding: 8px 24px; border-radius: 999px; letter-spacing: .02em;
+  }
+  h1 { margin-top: 34px; font-size: 76px; line-height: 1.2; font-weight: 800; color: #1e3a8a; letter-spacing: -.01em; }
+  .sub { margin-top: 22px; font-size: 40px; font-weight: 700; color: #0f172a; line-height: 1.35; }
+  .sub .vs { color: #10b981; font-weight: 800; margin: 0 .25em; }
+  .chips { margin-top: auto; display: flex; gap: 16px; align-items: center; }
+  .chip { font-size: 24px; font-weight: 500; color: #1e3a8a; background: #eff6ff; border: 2px solid #bfdbfe; border-radius: 12px; padding: 8px 18px; }
+  .bars { position: absolute; right: 80px; top: 64px; display: flex; align-items: flex-end; gap: 12px; height: 110px; }
+  .bars i { display: block; width: 30px; border-radius: 6px 6px 0 0; }
+  .url { position: absolute; right: 80px; bottom: 60px; font-size: 22px; color: #64748b; }
+</style>
+</head>
+<body>
+  <div class="band"></div>
+  <div class="bars"><i style="height:62%;background:#1e3a8a"></i><i style="height:100%;background:#10b981"></i><i style="height:78%;background:#1e3a8a"></i></div>
+  <div class="wrap">
+    <span class="pill">令和8年分確定申告対応</span>
+    <h1>配当控除<br>シミュレーター</h1>
+    <p class="sub">総合課税<span class="vs">vs</span>申告分離<span class="vs">vs</span>申告不要<br>比較シミュレーター</p>
+    <div class="chips">
+      <span class="chip">税額・手取りを比較</span>
+      <span class="chip">国保料・扶養判定への影響</span>
+    </div>
+  </div>
+</body>
+</html>
